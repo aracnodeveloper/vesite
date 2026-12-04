@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CirclePlay } from "lucide-react";
-import type { HistoryItem } from "../../history/types/History";
-import { HISTORIES_CHANGED_EVENT, historyService } from "../../history/services/historyService";
+import { useActiveHistories } from "../../history/hooks/useActiveHistories";
 import HistoryViewer from "./HistoryViewer";
 
 interface HistoriesPreviewProps {
@@ -13,13 +12,6 @@ interface HistoriesPreviewProps {
   shape?: "circle" | "frame";
 }
 
-const isAvailable = (history: HistoryItem) => {
-  if (!history.isActive) return false;
-  if (!history.expiresAt) return true;
-  const expiration = Date.parse(history.expiresAt);
-  return Number.isNaN(expiration) || expiration > Date.now();
-};
-
 export default function HistoriesPreview({
   biositeId,
   accentColor = "#84cc16",
@@ -28,26 +20,9 @@ export default function HistoriesPreview({
   shape = "circle",
 }: HistoriesPreviewProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
-  const [histories, setHistories] = useState<HistoryItem[]>([]);
+  const histories = useActiveHistories(biositeId);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-
-  const loadHistories = useCallback(async () => {
-    if (!biositeId) {
-      setHistories([]);
-      return;
-    }
-    try {
-      const items = await historyService.listActiveByBiosite(biositeId);
-      setHistories(items.filter(isAvailable));
-    } catch {
-      setHistories([]);
-    }
-  }, [biositeId]);
-
-  useEffect(() => {
-    void loadHistories();
-  }, [loadHistories]);
 
   useEffect(() => {
     setPortalTarget(
@@ -55,19 +30,6 @@ export default function HistoriesPreview({
         document.body,
     );
   }, []);
-
-  useEffect(() => {
-    const handleChange = (event: Event) => {
-      const detail = (event as CustomEvent).detail;
-      if (!detail?.biositeId || detail.biositeId === biositeId) {
-        void loadHistories();
-      }
-    };
-    window.addEventListener(HISTORIES_CHANGED_EVENT, handleChange);
-    return () => {
-      window.removeEventListener(HISTORIES_CHANGED_EVENT, handleChange);
-    };
-  }, [biositeId, loadHistories]);
 
   useEffect(() => {
     const openFirstHistory = () => {
