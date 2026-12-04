@@ -4,6 +4,11 @@ import { useCustomPalette } from "../hooks/useCustomPalette";
 import { COLOR_CATEGORIES, FONT_OPTIONS, PALETTE_ICON } from "../constants/styleOptions";
 import ColorGrid from "../components/styles/ColorGrid";
 import CustomPaletteEditor from "../components/styles/CustomPaletteEditor";
+import AdminLinkToggle from "../../links/components/AdminLinkToggle";
+import { useAuthContext } from "../../auth/hooks/useAuthContext";
+import { isAdminRole } from "../../../core/auth/session";
+import { useParentBiosite } from "../hooks/useParentBiosite";
+import { message } from "antd";
 
 type ThemeTab = "light" | "dark" | "custom";
 
@@ -11,7 +16,25 @@ const tabClass = (active: boolean, activeClass: string, extra: string) =>
   `${extra} ${active ? activeClass : "bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50"}`;
 
 const StylesPage = () => {
-  const { biosite, themeColor, setThemeColor, fontFamily, setFontFamily, loading } = usePreview();
+  const { biosite, themeColor, setThemeColor, fontFamily, setFontFamily, setShareColors, loading } = usePreview();
+  const { role } = useAuthContext();
+  const isAdmin = isAdminRole(role);
+  // Un usuario hijo no elige colores mientras su admin le comparta los suyos
+  const parent = useParentBiosite(biosite?.slug, !isAdmin);
+  const colorsFromAdmin = !!parent && parent.shareColors !== false;
+  const [savingShare, setSavingShare] = useState(false);
+
+  const toggleShareColors = async (value: boolean) => {
+    setSavingShare(true);
+    try {
+      await setShareColors(value);
+    } catch (error) {
+      console.error("Error updating shared colors:", error);
+      message.error("No se pudo guardar la opción. Inténtalo de nuevo.");
+    } finally {
+      setSavingShare(false);
+    }
+  };
 
   const [activeTab, setActiveTab] = useState<ThemeTab>("light");
   const [showWarning, setShowWarning] = useState(true);
@@ -110,6 +133,29 @@ const StylesPage = () => {
       <div className="rounded-lg border border-gray-200 p-3 sm:p-4">
         <h3 className="text-xs font-bold text-gray-500 mb-3 sm:mb-4 uppercase tracking-wide text-start">Temas</h3>
 
+        {isAdmin && biosite && (
+          <div className="mb-4">
+            <AdminLinkToggle
+              isSelected={biosite.shareColors !== false}
+              onToggle={toggleShareColors}
+              disabled={savingShare}
+              label="Aplicar mis colores a mis vesites hijos"
+              description="Si está activado, los vesites de tus usuarios se ven con tus colores y ellos no pueden cambiarlos."
+              onMessage="✓ Tus usuarios ven sus vesites con tus colores"
+              offMessage="○ Cada usuario elige los colores de su vesite"
+            />
+          </div>
+        )}
+
+        {colorsFromAdmin && (
+          <p className="mb-4 text-xs p-2 rounded-md border bg-blue-50 border-blue-200 text-blue-700">
+            Los colores de tu vesite los define tu administrador. Para elegir los tuyos, pídele que desactive
+            «Aplicar mis colores a mis vesites hijos».
+          </p>
+        )}
+
+        <div className={colorsFromAdmin ? "pointer-events-none select-none opacity-50" : undefined} aria-disabled={colorsFromAdmin}>
+
         <div className="flex mb-4 sm:mb-6">
           <button
             onClick={() => setActiveTab("light")}
@@ -175,6 +221,7 @@ const StylesPage = () => {
         )}
 
         {activeTab === "custom" && <CustomPaletteEditor palette={palette} onApply={applyCustomColors} />}
+        </div>
       </div>
 
       {/* Información adicional */}

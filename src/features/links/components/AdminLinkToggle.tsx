@@ -7,6 +7,9 @@ interface AdminLinkToggleProps {
     disabled?: boolean;
     label?: string;
     description?: string;
+    /** Texto bajo el interruptor cuando está activado y cuando no. */
+    onMessage?: string;
+    offMessage?: string;
 }
 
 const AdminLinkToggle = ({
@@ -14,7 +17,9 @@ const AdminLinkToggle = ({
                              onToggle,
                              disabled = false,
                              label = "Aplicar a sitios hijos",
-                             description = "Si está activado, este enlace aparecerá en todos los biosites de tus usuarios y no podrán editarlo ni eliminarlo."
+                             description = "Si está activado, este enlace aparecerá en todos los biosites de tus usuarios y no podrán editarlo ni eliminarlo.",
+                             onMessage = "✓ Este enlace será aplicado a todos los biosites de tus usuarios de forma automática",
+                             offMessage = "○ Este enlace solo aparecerá en tu biosite personal"
                          }: AdminLinkToggleProps) => {
 
     // Add this debug log
@@ -57,10 +62,7 @@ const AdminLinkToggle = ({
                     ? 'bg-blue-50 border-blue-200 text-blue-700'
                     : 'bg-gray-50 border-gray-200 text-gray-600'
             }`}>
-                {isSelected
-                    ? "✓ Este enlace será aplicado a todos los biosites de tus usuarios de forma automática"
-                    : "○ Este enlace solo aparecerá en tu biosite personal"
-                }
+                {isSelected ? onMessage : offMessage}
             </div>
         </div>
     );

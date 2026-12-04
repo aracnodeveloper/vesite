@@ -63,6 +63,7 @@ export interface PreviewContextType {
     setFontFamily: (font: string) => Promise<void>;
     setPlantilla: (plantillaId: string | null) => Promise<void>;
     setLinkDesign: (section: LinkSection, plantillaId: string | null) => Promise<void>;
+    setShareColors: (shareColors: boolean) => Promise<void>;
 
     // Biosite management methods
     createBiosite: (data: CreateBiositeDto) => Promise<BiositeFull | null>;

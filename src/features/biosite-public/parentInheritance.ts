@@ -15,10 +15,10 @@ const sharedKind = (link: BiositeLink): string | null => {
 };
 
 /**
- * El biosite del hijo tal como se muestra: con el fondo, los colores y los
- * links compartidos de su admin, leídos del padre al cargar. No guarda nada, así
- * que funciona para cualquier visitante y siempre refleja lo último del admin,
- * sin depender de que este entre a su biosite.
+ * El biosite del hijo tal como se muestra: con el fondo, los colores (si el
+ * admin los comparte) y los links compartidos de su admin, leídos del padre al
+ * cargar. No guarda nada, así que funciona para cualquier visitante y siempre
+ * refleja lo último del admin, sin depender de que este entre a su biosite.
  *
  * - Los links marcados del hijo son siempre copias del admin (un hijo no puede
  *   marcar links): se cambian por los marcados actuales del padre.
@@ -50,7 +50,7 @@ export const inheritFromParent = (child: BiositeFull, parent: BiositeFull): Bios
   return {
     ...child,
     backgroundImage: parent.backgroundImage || child.backgroundImage,
-    colors: parent.colors ?? child.colors,
+    colors: parent.shareColors !== false ? (parent.colors ?? child.colors) : child.colors,
     links: [...own, ...inherited],
   };
 };

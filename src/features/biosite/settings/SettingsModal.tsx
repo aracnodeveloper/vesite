@@ -19,7 +19,8 @@ import Cookies from "js-cookie";
 import CreateBiositeWizard from "./Settings/createBiositeForm.tsx";
 import BiositesList from "./Settings/biositeList.tsx";
 import SettingsFooter from "./Settings/settingsFooter";
-import { canAccessAdmin } from "../../../core/auth/session";
+import { canAccessAdmin, isAdminRole } from "../../../core/auth/session";
+import { biositeService } from "../services/biositeService";
 import { useAuthContext } from "../../auth/hooks/useAuthContext";
 
 interface Profile {
@@ -151,7 +152,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 const structure = await fetchCompleteBiositeStructure(userId);
                 setBiositeStructure(structure);
             } else {
-                const ownBiosites = await fetchAdminBiosites(userId);
+                // La ruta de admin solo la pueden usar admins; un usuario pide los suyos
+                const ownBiosites = isAdminRole(role)
+                    ? await fetchAdminBiosites(userId)
+                    : await biositeService.getByUser(userId);
                 setBiositeStructure({
                     ownBiosites,
                     childBiosites: [],

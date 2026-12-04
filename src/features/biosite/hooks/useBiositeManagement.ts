@@ -174,6 +174,14 @@ export const useBiositeOperations = ({
         }
     }, [patchBiositeHook]);
 
+    /** Admin: si sus usuarios hijos muestran sus colores. Solo envía ese campo. */
+    const setShareColors = useCallback(async (shareColors: boolean) => {
+        const updated = await patchBiositeHook({ shareColors });
+        if (!updated) {
+            throw new Error("No se pudo guardar la opción");
+        }
+    }, [patchBiositeHook]);
+
     const createNewBiosite = useCallback(async (data: CreateBiositeDto): Promise<BiositeFull | null> => {
         try {
             const result = await createBiosite(data);
@@ -249,6 +257,7 @@ export const useBiositeOperations = ({
         setFontFamily,
         setPlantilla,
         setLinkDesign,
+        setShareColors,
         createBiosite: createNewBiosite,
         getUserBiosites,
         switchToAnotherBiosite,

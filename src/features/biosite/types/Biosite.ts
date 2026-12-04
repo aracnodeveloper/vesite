@@ -81,6 +81,8 @@ export interface BiositeFull {
   /** Plantillas de links de las secciones Contáctame y Link de mi App. */
   contactPlantillaId?: string | null;
   appPlantillaId?: string | null;
+  /** En el biosite de un admin: si sus usuarios hijos muestran sus colores (por defecto sí). */
+  shareColors?: boolean;
   theme?: BiositeTheme;
   colors: string | BiositeColors;
   fonts?: string;
@@ -104,6 +106,7 @@ export interface BiositeUpdateDto {
   linksPlantillaId?: string | null;
   contactPlantillaId?: string | null;
   appPlantillaId?: string | null;
+  shareColors?: boolean;
   colors: string | BiositeColors;
   fonts: string;
   avatarImage?: string;
